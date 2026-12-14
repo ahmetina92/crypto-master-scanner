@@ -1,8 +1,10 @@
 import requests
 import pandas as pd
-BASE={'Spot':'https://api.binance.com/api/v3','Futures':'https://fapi.binance.com/fapi/v1'}
+BASE={'Spot':'https://data-api.binance.vision/api/v3','Futures':'https://fapi.binance.com/fapi/v1'}
 def get(market,path,**params):
     r=requests.get(BASE[market]+path,params=params,timeout=20)
+    if r.status_code == 451:
+        raise RuntimeError(f"Binance {market}: sunucu bölgesinden piyasa verisine erişim kısıtlı (HTTP 451).")
     r.raise_for_status(); return r.json()
 def symbols(market):
     info=get(market,'/exchangeInfo')['symbols']; tick=get(market,'/ticker/24hr'); volumes={x['symbol']:float(x['quoteVolume']) for x in tick}
